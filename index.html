@@ -118,26 +118,7 @@
             opacity: 1;
             visibility: visible;
         }
-        .gemini-buttons {
-            display: flex;
-            justify-content: center;
-            gap: 1rem;
-            margin-top: 1rem;
-        }
-        .gemini-button {
-            padding: 0.75rem 1.5rem;
-            background-color: #475569;
-            color: #fff;
-            font-weight: 700;
-            border-radius: 0.75rem;
-            border: none;
-            cursor: pointer;
-            transition: background-color 0.2s;
-        }
-        .gemini-button:hover {
-            background-color: #334155;
-        }
-        #restart-button {
+        .restart-button {
             display: block;
             margin: 2rem auto 0;
             padding: 1rem 2rem;
@@ -150,49 +131,8 @@
             cursor: pointer;
             transition: background-color 0.2s;
         }
-        #restart-button:hover {
+        .restart-button:hover {
             background-color: #334155;
-        }
-        #example-modal {
-            display: none;
-            position: fixed;
-            z-index: 20;
-            left: 0;
-            top: 0;
-            width: 100%;
-            height: 100%;
-            overflow: auto;
-            background-color: rgba(0,0,0,0.4);
-        }
-        .modal-content {
-            background-color: #fefefe;
-            margin: 15% auto;
-            padding: 20px;
-            border: 1px solid #888;
-            width: 80%;
-            max-width: 500px;
-            border-radius: 1rem;
-            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
-            text-align: left;
-        }
-        .close-button {
-            color: #aaa;
-            float: right;
-            font-size: 28px;
-            font-weight: bold;
-        }
-        .close-button:hover,
-        .close-button:focus {
-            color: black;
-            text-decoration: none;
-            cursor: pointer;
-        }
-        .loading-text {
-            font-size: 1.25rem;
-            font-weight: 500;
-            color: #64748b;
-            text-align: center;
-            margin-top: 1rem;
         }
     </style>
 </head>
@@ -204,30 +144,13 @@
         Счет: <span id="score">0</span>
     </div>
     <div id="main-card"></div>
-    <div class="gemini-buttons">
-        <button id="pronounce-button" class="gemini-button">✨ Прослушать</button>
-        <button id="example-button" class="gemini-button">✨ Пример</button>
-    </div>
     <div id="options-container" class="options-grid"></div>
     <div id="message-box" class="message-box"></div>
     <button id="restart-button" class="restart-button">Начать заново</button>
 </div>
 
-<!-- Modal for Examples -->
-<div id="example-modal" class="example-modal">
-    <div class="modal-content">
-        <span class="close-button">&times;</span>
-        <h2 class="text-xl font-bold mb-4">Примеры предложений</h2>
-        <div id="example-text" class="whitespace-pre-wrap"></div>
-        <div id="example-loading" class="loading-text"></div>
-    </div>
-</div>
-
 <script>
-    const API_KEY = ""; // Leave as-is
-    const TTS_API_URL = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent?key=${API_KEY}`;
-    const TEXT_API_URL = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-05-20:generateContent?key=${API_KEY}`;
-
+    // Игровые данные из вашего файла hsk-1-slova.pdf
     const vocabulary = [
         { char: '爱', pinyin: 'ài', translation: 'любить; любовь; любимый' },
         { char: '八', pinyin: 'bā', translation: 'восемь; восьмой' },
@@ -239,6 +162,137 @@
         { char: '不', pinyin: 'bù', translation: 'отрицательная частица не' },
         { char: '菜', pinyin: 'cài', translation: 'овощи; блюдо; пища; стол' },
         { char: '茶', pinyin: 'chá', translation: 'чай' },
+        { char: '吃', pinyin: 'chī', translation: 'есть, кушать' },
+        { char: '出租车', pinyin: 'chūzūchē', translation: 'такси' },
+        { char: '打电话', pinyin: 'dǎ diànhuà', translation: 'звонить по телефону' },
+        { char: '大', pinyin: 'dà', translation: 'большой' },
+        { char: '的', pinyin: 'de', translation: 'показатель подчинённости' },
+        { char: '点', pinyin: 'diǎn', translation: 'точка; капля' },
+        { char: '电脑', pinyin: 'diànnǎo', translation: 'компьютер' },
+        { char: '电视', pinyin: 'diànshì', translation: 'телевидение' },
+        { char: '电影', pinyin: 'diànyǐng', translation: 'кино' },
+        { char: '东西', pinyin: 'dōngxi', translation: 'вещь' },
+        { char: '都', pinyin: 'dōu', translation: 'всё; всё это; все' },
+        { char: '读', pinyin: 'dú', translation: 'читать' },
+        { char: '对不起', pinyin: 'duìbuqǐ', translation: 'извините' },
+        { char: '多', pinyin: 'duō', translation: 'много; более; сколько' },
+        { char: '多少', pinyin: 'duōshao', translation: 'сколько?' },
+        { char: '儿子', pinyin: 'érzi', translation: 'сын' },
+        { char: '二', pinyin: 'èr', translation: 'два; второй' },
+        { char: '饭店', pinyin: 'fàndiàn', translation: 'ресторан' },
+        { char: '飞机', pinyin: 'fēijī', translation: 'самолёт' },
+        { char: '分', pinyin: 'fēn', translation: 'минута; делить' },
+        { char: '高兴', pinyin: 'gāoxìng', translation: 'радостный' },
+        { char: '个', pinyin: 'gè', translation: 'универсальное сч. слово' },
+        { char: '工作', pinyin: 'gōngzuò', translation: 'работать' },
+        { char: '狗', pinyin: 'gǒu', translation: 'собака' },
+        { char: '汉语', pinyin: 'hànyǔ', translation: 'китайский язык' },
+        { char: '好', pinyin: 'hǎo', translation: 'хороший' },
+        { char: '喝', pinyin: 'hē', translation: 'пить' },
+        { char: '和', pinyin: 'hé', translation: 'и; союз' },
+        { char: '很', pinyin: 'hěn', translation: 'очень' },
+        { char: '后面', pinyin: 'hòumian', translation: 'позади' },
+        { char: '回', pinyin: 'huí', translation: 'возвращаться' },
+        { char: '会', pinyin: 'huì', translation: 'уметь; мочь' },
+        { char: '几', pinyin: 'jǐ', translation: 'сколько?' },
+        { char: '家', pinyin: 'jiā', translation: 'семья; дом' },
+        { char: '叫', pinyin: 'jiào', translation: 'звать, называть' },
+        { char: '今天', pinyin: 'jīntiān', translation: 'сегодня' },
+        { char: '九', pinyin: 'jiǔ', translation: 'девять' },
+        { char: '开', pinyin: 'kāi', translation: 'открывать' },
+        { char: '看', pinyin: 'kàn', translation: 'смотреть' },
+        { char: '看见', pinyin: 'kànjiàn', translation: 'увидеть' },
+        { char: '块', pinyin: 'kuài', translation: 'сч. слово для денег' },
+        { char: '来', pinyin: 'lái', translation: 'приходить' },
+        { char: '老师', pinyin: 'lǎoshī', translation: 'учитель' },
+        { char: '了', pinyin: 'le', translation: 'модальная частица' },
+        { char: '冷', pinyin: 'lěng', translation: 'холодный' },
+        { char: '六', pinyin: 'liù', translation: 'шесть' },
+        { char: '妈妈', pinyin: 'māma', translation: 'мама' },
+        { char: '吗', pinyin: 'ma', translation: 'вопросительная частица' },
+        { char: '买', pinyin: 'mǎi', translation: 'покупать' },
+        { char: '米饭', pinyin: 'mǐfàn', translation: 'рис' },
+        { char: '明天', pinyin: 'míngtiān', translation: 'завтра' },
+        { char: '名字', pinyin: 'míngzi', translation: 'имя' },
+        { char: '那', pinyin: 'nà', translation: 'тот, то' },
+        { char: '哪', pinyin: 'nǎ', translation: 'который' },
+        { char: '呢', pinyin: 'ne', translation: 'вопросительная частица' },
+        { char: '能', pinyin: 'néng', translation: 'мочь, быть в состоянии' },
+        { char: '你', pinyin: 'nǐ', translation: 'ты' },
+        { char: '年', pinyin: 'nián', translation: 'год' },
+        { char: '女儿', pinyin: 'nǚ’ér', translation: 'дочь' },
+        { char: '朋友', pinyin: 'péngyou', translation: 'друг' },
+        { char: '漂亮', pinyin: 'piàoliang', translation: 'красивый' },
+        { char: '苹果', pinyin: 'píngguǒ', translation: 'яблоко' },
+        { char: '七', pinyin: 'qī', translation: 'семь' },
+        { char: '前', pinyin: 'qián', translation: 'передний' },
+        { char: '钱', pinyin: 'qián', translation: 'деньги' },
+        { char: '请', pinyin: 'qǐng', translation: 'просить' },
+        { char: '去', pinyin: 'qù', translation: 'идти, ехать' },
+        { char: '热', pinyin: 'rè', translation: 'горячий' },
+        { char: '人', pinyin: 'rén', translation: 'человек' },
+        { char: '认识', pinyin: 'rènshi', translation: 'знать' },
+        { char: '三', pinyin: 'sān', translation: 'три' },
+        { char: '商场', pinyin: 'shāngchǎng', translation: 'универмаг' },
+        { char: '商店', pinyin: 'shāngdiàn', translation: 'магазин' },
+        { char: '上', pinyin: 'shàng', translation: 'верх' },
+        { char: '上午', pinyin: 'shàngwǔ', translation: 'первая половина дня' },
+        { char: '少', pinyin: 'shǎo', translation: 'мало; недоставать' },
+        { char: '谁', pinyin: 'shuí', translation: 'кто' },
+        { char: '什么', pinyin: 'shénme', translation: 'что; какой' },
+        { char: '十', pinyin: 'shí', translation: 'десять' },
+        { char: '时候', pinyin: 'shíhou', translation: 'время' },
+        { char: '是', pinyin: 'shì', translation: 'быть; являться' },
+        { char: '书', pinyin: 'shū', translation: 'книга' },
+        { char: '水', pinyin: 'shuǐ', translation: 'вода' },
+        { char: '说', pinyin: 'shuō', translation: 'говорить' },
+        { char: '四', pinyin: 'sì', translation: 'четыре' },
+        { char: '岁', pinyin: 'suì', translation: 'возраст' },
+        { char: '他', pinyin: 'tā', translation: 'он' },
+        { char: '她', pinyin: 'tā', translation: 'она' },
+        { char: '他们', pinyin: 'tāmen', translation: 'они' },
+        { char: '太', pinyin: 'tài', translation: 'слишком; чрезвычайно' },
+        { char: '天气', pinyin: 'tiānqì', translation: 'погода' },
+        { char: '听', pinyin: 'tīng', translation: 'слушать' },
+        { char: '同学', pinyin: 'tóngxué', translation: 'одноклассник' },
+        { char: '喂', pinyin: 'wèi', translation: 'алло' },
+        { char: '我们', pinyin: 'wǒmen', translation: 'мы' },
+        { char: '五', pinyin: 'wǔ', translation: 'пять' },
+        { char: '喜欢', pinyin: 'xǐhuan', translation: 'нравиться' },
+        { char: '下', pinyin: 'xià', translation: 'низ; под' },
+        { char: '下午', pinyin: 'xiàwǔ', translation: 'вторая половина дня' },
+        { char: '下雨', pinyin: 'xià yǔ', translation: 'идти (о дожде)' },
+        { char: '先生', pinyin: 'xiānsheng', translation: 'господин' },
+        { char: '现在', pinyin: 'xiànzài', translation: 'сейчас' },
+        { char: '想', pinyin: 'xiǎng', translation: 'думать' },
+        { char: '小', pinyin: 'xiǎo', translation: 'маленький' },
+        { char: '小姐', pinyin: 'xiǎojiě', translation: 'мисс' },
+        { char: '些', pinyin: 'xiē', translation: 'несколько' },
+        { char: '写', pinyin: 'xiě', translation: 'писать' },
+        { char: '谢谢', pinyin: 'xièxie', translation: 'спасибо' },
+        { char: '星期', pinyin: 'xīngqī', translation: 'неделя' },
+        { char: '学生', pinyin: 'xuésheng', translation: 'ученик' },
+        { char: '学习', pinyin: 'xuéxí', translation: 'учиться' },
+        { char: '学校', pinyin: 'xuéxiào', translation: 'школа' },
+        { char: '一', pinyin: 'yī', translation: 'один; первый' },
+        { char: '衣服', pinyin: 'yīfu', translation: 'одежда' },
+        { char: '医生', pinyin: 'yīshēng', translation: 'врач' },
+        { char: '医院', pinyin: 'yīyuàn', translation: 'больница' },
+        { char: '椅子', pinyin: 'yǐzi', translation: 'стул' },
+        { char: '有', pinyin: 'yǒu', translation: 'иметь; обладать' },
+        { char: '月', pinyin: 'yuè', translation: 'месяц; луна' },
+        { char: '再见', pinyin: 'zàijiàn', translation: 'до свидания' },
+        { char: '在', pinyin: 'zài', translation: 'быть в живых' },
+        { char: '怎么', pinyin: 'zěnme', translation: 'как?, каким образом?' },
+        { char: '怎么样', pinyin: 'zěnmeyàng', translation: 'как, каким образом' },
+        { char: '这', pinyin: 'zhè', translation: 'это, этот' },
+        { char: '中国', pinyin: 'zhōngguó', translation: 'Китай; китайский' },
+        { char: '住', pinyin: 'zhù', translation: 'жить, проживать' },
+        { char: '桌子', pinyin: 'zhuōzi', translation: 'стол' },
+        { char: '字', pinyin: 'zì', translation: 'иероглиф; слово' },
+        { char: '昨天', pinyin: 'zuótiān', translation: 'вчера' },
+        { char: '坐', pinyin: 'zuò', translation: 'сидеть' },
+        { char: '做', pinyin: 'zuò', translation: 'делать' },
         { char: '吃', pinyin: 'chī', translation: 'есть, кушать' },
         { char: '出租车', pinyin: 'chūzūchē', translation: 'такси' },
         { char: '打电话', pinyin: 'dǎ diànhuà', translation: 'звонить по телефону' },
@@ -380,68 +434,6 @@
     const scoreElement = document.getElementById('score');
     const messageBox = document.getElementById('message-box');
     const restartButton = document.getElementById('restart-button');
-    const pronounceButton = document.getElementById('pronounce-button');
-    const exampleButton = document.getElementById('example-button');
-    const exampleModal = document.getElementById('example-modal');
-    const exampleText = document.getElementById('example-text');
-    const exampleLoading = document.getElementById('example-loading');
-    const closeButton = document.querySelector('.close-button');
-
-    // Utility function to convert Base64 to ArrayBuffer
-    function base64ToArrayBuffer(base64) {
-        const binaryString = atob(base64);
-        const len = binaryString.length;
-        const bytes = new Uint8Array(len);
-        for (let i = 0; i < len; i++) {
-            bytes[i] = binaryString.charCodeAt(i);
-        }
-        return bytes.buffer;
-    }
-
-    // Utility function to convert PCM to WAV
-    function pcmToWav(pcm, sampleRate) {
-        const buffer = new ArrayBuffer(44 + pcm.length * 2);
-        const view = new DataView(buffer);
-        let offset = 0;
-        
-        // Write WAV header
-        function writeString(str) {
-            for (let i = 0; i < str.length; i++) {
-                view.setUint8(offset + i, str.charCodeAt(i));
-            }
-            offset += str.length;
-        }
-        function writeUint32(val) {
-            view.setUint32(offset, val, true);
-            offset += 4;
-        }
-        function writeUint16(val) {
-            view.setUint16(offset, val, true);
-            offset += 2;
-        }
-
-        writeString('RIFF');
-        writeUint32(36 + pcm.length * 2);
-        writeString('WAVE');
-        writeString('fmt ');
-        writeUint32(16);
-        writeUint16(1); // PCM format
-        writeUint16(1); // Mono
-        writeUint32(sampleRate);
-        writeUint32(sampleRate * 2);
-        writeUint16(2); // Block align
-        writeUint16(16); // Bits per sample
-        writeString('data');
-        writeUint32(pcm.length * 2);
-        
-        // Write PCM data
-        for (let i = 0; i < pcm.length; i++) {
-            view.setInt16(offset, pcm[i], true);
-            offset += 2;
-        }
-        
-        return new Blob([view], { type: 'audio/wav' });
-    }
 
     // Function to shuffle an array
     function shuffle(array) {
@@ -467,14 +459,18 @@
         optionsContainer.innerHTML = '';
         const allWords = [...vocabulary];
 
+        // Select a random correct word
         const correctIndex = Math.floor(Math.random() * allWords.length);
         currentCorrectAnswer = allWords[correctIndex];
         
+        // Display the character on the main card
         mainCard.textContent = currentCorrectAnswer.char;
 
+        // Create an array of potential options (at least 3, including the correct one)
         const options = [];
         options.push(currentCorrectAnswer);
 
+        // Get 3 random incorrect words
         while (options.length < 4) {
             const randomIndex = Math.floor(Math.random() * allWords.length);
             const randomWord = allWords[randomIndex];
@@ -483,8 +479,10 @@
             }
         }
 
+        // Shuffle the options
         const shuffledOptions = shuffle(options);
 
+        // Render the option cards
         shuffledOptions.forEach(option => {
             const cardElement = document.createElement('div');
             cardElement.classList.add('option-card');
@@ -500,6 +498,7 @@
 
     // Function to handle option clicks
     function handleOptionClick(cardElement, option) {
+        // Disable all option cards after a click
         const optionCards = optionsContainer.querySelectorAll('.option-card');
         optionCards.forEach(card => card.style.pointerEvents = 'none');
 
@@ -510,6 +509,7 @@
             showMessage('Правильно!', true);
         } else {
             cardElement.classList.add('incorrect');
+            // Find and highlight the correct card
             const correctCard = optionsContainer.querySelector(`[data-char="${currentCorrectAnswer.char}"]`);
             if (correctCard) {
                 correctCard.classList.add('correct');
@@ -519,127 +519,10 @@
 
         setTimeout(() => {
             startNewRound();
+            // Re-enable all option cards
             optionCards.forEach(card => card.style.pointerEvents = 'auto');
         }, 1500);
     }
-
-    // Handle pronunciation button click
-    pronounceButton.addEventListener('click', async () => {
-        if (!currentCorrectAnswer) return;
-
-        const originalText = pronounceButton.textContent;
-        pronounceButton.textContent = '...';
-        pronounceButton.disabled = true;
-
-        const payload = {
-            contents: [{
-                parts: [{ text: currentCorrectAnswer.char }]
-            }],
-            generationConfig: {
-                responseModalities: ["AUDIO"],
-                speechConfig: {
-                    voiceConfig: {
-                        prebuiltVoiceConfig: { voiceName: "Kore" }
-                    }
-                }
-            },
-            model: "gemini-2.5-flash-preview-tts"
-        };
-
-        try {
-            const response = await fetch(TTS_API_URL, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify(payload)
-            });
-
-            if (!response.ok) {
-                throw new Error(`TTS API error: ${response.status} ${response.statusText}`);
-            }
-
-            const result = await response.json();
-            const part = result?.candidates?.[0]?.content?.parts?.[0];
-            const audioData = part?.inlineData?.data;
-            const mimeType = part?.inlineData?.mimeType;
-
-            if (audioData && mimeType && mimeType.startsWith("audio/")) {
-                const sampleRate = parseInt(mimeType.match(/rate=(\d+)/)[1], 10);
-                const pcmData = base64ToArrayBuffer(audioData);
-                const pcm16 = new Int16Array(pcmData);
-                const wavBlob = pcmToWav(pcm16, sampleRate);
-                const audioUrl = URL.createObjectURL(wavBlob);
-                const audio = new Audio(audioUrl);
-                audio.play();
-                audio.addEventListener('ended', () => URL.revokeObjectURL(audioUrl));
-            } else {
-                console.error("Audio data or mime type is missing or incorrect.");
-            }
-        } catch (error) {
-            console.error('Error fetching TTS audio:', error);
-            showMessage('Ошибка!', false);
-        } finally {
-            pronounceButton.textContent = originalText;
-            pronounceButton.disabled = false;
-        }
-    });
-
-    // Handle example button click
-    exampleButton.addEventListener('click', async () => {
-        if (!currentCorrectAnswer) return;
-
-        exampleModal.style.display = 'block';
-        exampleText.textContent = '';
-        exampleLoading.textContent = 'Загрузка...';
-
-        const systemPrompt = `Ты - помощник для изучения китайского языка. Твоя задача - создать 3 простых примера предложений с использованием данного китайского слова. Каждое предложение должно содержать слово, его пиньинь и перевод. Формат должен быть следующим: "Китайское предложение (пиньинь)\n Русский перевод"`;
-        const userQuery = `Пожалуйста, создай 3 примера предложений с использованием слова "${currentCorrectAnswer.char}" с пиньинем и переводом.`;
-
-        const payload = {
-            contents: [{
-                parts: [{ text: userQuery }]
-            }],
-            systemInstruction: {
-                parts: [{ text: systemPrompt }]
-            },
-            model: "gemini-2.5-flash-preview-05-20"
-        };
-
-        try {
-            const response = await fetch(TEXT_API_URL, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify(payload)
-            });
-
-            if (!response.ok) {
-                throw new Error(`Text API error: ${response.status} ${response.statusText}`);
-            }
-
-            const result = await response.json();
-            const generatedText = result?.candidates?.[0]?.content?.parts?.[0]?.text;
-            
-            if (generatedText) {
-                exampleText.textContent = generatedText;
-            } else {
-                exampleText.textContent = 'Не удалось сгенерировать примеры. Попробуйте снова.';
-            }
-        } catch (error) {
-            console.error('Error fetching example sentences:', error);
-            exampleText.textContent = 'Произошла ошибка при загрузке примеров.';
-        } finally {
-            exampleLoading.textContent = '';
-        }
-    });
-
-    closeButton.addEventListener('click', () => {
-        exampleModal.style.display = 'none';
-    });
-
-    window.addEventListener('click', (event) => {
-        if (event.target == exampleModal) {
-            exampleModal.style.display = 'none';
-        }
-    });
 
     // Attach event listener to the restart button
     restartButton.addEventListener('click', () => {
